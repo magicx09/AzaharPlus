@@ -126,6 +126,12 @@ object FileUtil {
      */
     @JvmStatic
     fun listFiles(uri: Uri): Array<CheapDocument> {
+        // An empty URI means "no directory configured". Querying it would throw
+        // IllegalArgumentException("Invalid URI") and log a confusing error.
+        if (uri.toString().isEmpty()) {
+            return emptyArray()
+        }
+
         val columns = arrayOf(
             DocumentsContract.Document.COLUMN_DOCUMENT_ID,
             DocumentsContract.Document.COLUMN_DISPLAY_NAME,

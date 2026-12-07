@@ -393,10 +393,13 @@ class SetupFragment : Fragment() {
                                         ButtonState.BUTTON_ACTION_INCOMPLETE
                                     }
                                 },
-                                isUnskippable = false,
-                                hasWarning = true,
-                                R.string.add_games_warning,
-                                R.string.add_games_warning_description
+                                // Without the application folder the game list stays
+                                // permanently empty, so do not let users skip this step.
+                                isUnskippable = true,
+                                hasWarning = false,
+                                R.string.cannot_skip,
+                                R.string.cannot_skip_directory_description,
+                                R.string.cannot_skip_directory_help
                             )
                         )
                     }

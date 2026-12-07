@@ -33,9 +33,15 @@ object GameHelper {
         val context = CitraApplication.appContext
         preferences = PreferenceManager.getDefaultSharedPreferences(context)
         val gamesDir = preferences.getString(KEY_GAME_PATH, "")
-        val gamesUri = Uri.parse(gamesDir)
 
-        addGamesRecursive(games, FileUtil.listFiles(gamesUri), 3)
+        // The application folder is optional: the setup wizard allows skipping that step,
+        // and users may clear the setting later. Uri.parse("") produces an empty URI, and
+        // DocumentsContract.getDocumentId() then throws "Invalid URI", which used to be
+        // logged as a spurious "[FileUtil]: Cannot list file error" on every startup.
+        // Treat "not configured" as an empty library instead.
+        if (!gamesDir.isNullOrEmpty()) {
+            addGamesRecursive(games, FileUtil.listFiles(Uri.parse(gamesDir)), 3)
+        }
         NativeLibrary.getInstalledGamePaths().forEach {
             games.add(
                 getGame(Uri.parse(it.path), isInstalled = true, addedToLibrary = true, it.mediaType)
